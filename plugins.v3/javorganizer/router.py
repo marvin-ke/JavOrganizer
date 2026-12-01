@@ -1,12 +1,13 @@
-"""115 target directory selection and feature-based routing."""
+"""Target directory selection, actor-based grouping, and feature-based routing."""
 from __future__ import annotations
 
-from pathlib import PurePosixPath
+import re
 from typing import List, Optional, Tuple
 
 from .models import JavMetadata, ParsedFile, RoutingRule
 
 DEFAULT_TARGET_ROOT = "/媒体库/小姐姐/岛国AV/有码"
+DEFAULT_LOCAL_TARGET_ROOT = "/media/JAV整理完成"
 DEFAULT_ROUTING_RULES = (
     "domestic => /媒体库/小姐姐/国产传媒/{brand}\n"
     "leak => /媒体库/小姐姐/岛国AV/无码流出\n"
@@ -38,7 +39,6 @@ def parse_routing_rules(raw_rules: str) -> List[RoutingRule]:
 
 
 def _match_condition(cond: str, parsed: ParsedFile, meta: Optional[JavMetadata] = None) -> bool:
-    """Match pipe/comma-separated feature conditions."""
     tokens = [t.strip().lower() for t in cond.replace(",", "|").split("|") if t.strip()]
     studio_text = ((meta.studio if meta else "") + " " + (meta.maker if meta else "")).lower()
     tags_text = " ".join(meta.tags + meta.genres).lower() if meta else ""
@@ -69,26 +69,62 @@ def _match_condition(cond: str, parsed: ParsedFile, meta: Optional[JavMetadata] 
     return False
 
 
+def resolve_actor_folder(meta: Optional[JavMetadata], multi_actor_mode: str = "first") -> str:
+    """提取主演名称并清理非法路径字符，支持按首位主演或多人共演归类."""
+    if not meta or not meta.actors:
+        return "未知女优"
+    names = []
+    for a in meta.actors:
+        n = re.sub(r'[\\/:*?"<>|]', "-", (a.name or "").strip()).strip(". ")
+        if n and n not in names:
+            names.append(n)
+    if not names:
+        return "未知女优"
+    if multi_actor_mode == "collab" and len(names) > 1:
+        return "多人共演"
+    return names[0]
+
+
 def resolve_target_dir(
     parsed: ParsedFile,
     default_root: str = DEFAULT_TARGET_ROOT,
     raw_rules: str = DEFAULT_ROUTING_RULES,
     meta: Optional[JavMetadata] = None,
+    group_by_actor: bool = False,
+    multi_actor_mode: str = "first",
+    use_routing_rules: bool = True,
 ) -> str:
-    """Resolve 115 base target directory based on default root and routing rules."""
+    """解析目标基础目录，支持按女优姓名建主文件夹."""
     base = "/" + (default_root or DEFAULT_TARGET_ROOT).strip().strip("/")
     brand_name = ""
     if meta and meta.studio and parsed.category == "domestic":
         brand_name = meta.studio.strip()
     if not brand_name:
         brand_name = parsed.brand or "其他国产"
-    # Clean any unsafe path chars
     brand_name = brand_name.replace("/", "-").strip() or "其他国产"
 
-    for rule in parse_routing_rules(raw_rules):
-        if _match_condition(rule.condition, parsed, meta):
-            return rule.target_dir.replace("{brand}", brand_name).replace("{studio}", brand_name)
-    return base
+    actor_name = resolve_actor_folder(meta, multi_actor_mode=multi_actor_mode)
+
+    matched_dir = base
+    if use_routing_rules:
+        for rule in parse_routing_rules(raw_rules):
+            if _match_condition(rule.condition, parsed, meta):
+                matched_dir = (
+                    rule.target_dir.replace("{brand}", brand_name)
+                    .replace("{studio}", brand_name)
+                    .replace("{actor}", actor_name)
+                )
+                break
+        else:
+            matched_dir = matched_dir.replace("{brand}", brand_name).replace("{studio}", brand_name).replace("{actor}", actor_name)
+    else:
+        matched_dir = matched_dir.replace("{brand}", brand_name).replace("{studio}", brand_name).replace("{actor}", actor_name)
+
+    # 开启按女优建文件夹时，若路径未显式包含 {actor} 变量，自动追加 /{女优名} 一级目录
+    if group_by_actor and "{actor}" not in matched_dir and "{actor}" not in (default_root or ""):
+        matched_dir = f"{matched_dir.rstrip('/')}/{actor_name}"
+
+    return matched_dir
 
 
 def build_target_paths(
@@ -98,13 +134,19 @@ def build_target_paths(
     preserve_suffix: bool = True,
     meta: Optional[JavMetadata] = None,
     library_root: Optional[str] = None,
+    group_by_actor: bool = False,
+    multi_actor_mode: str = "first",
+    use_routing_rules: bool = True,
 ) -> Tuple[str, str, str]:
-    """
-    Returns (target_folder_abs, target_file_abs, rename_str_for_mp).
-    If library_root is provided and target_file_abs is inside library_root,
-    rename_str_for_mp is relative to library_root so MP's ensure_path_within_root passes.
-    """
-    base_dir = resolve_target_dir(parsed, default_root, raw_rules, meta)
+    base_dir = resolve_target_dir(
+        parsed,
+        default_root,
+        raw_rules,
+        meta,
+        group_by_actor=group_by_actor,
+        multi_actor_mode=multi_actor_mode,
+        use_routing_rules=use_routing_rules,
+    )
     stem = parsed.output_stem if preserve_suffix else f"{parsed.number}{parsed.part_suffix}"
     folder_abs = f"{base_dir}/{parsed.number}"
     file_abs = f"{folder_abs}/{stem}{parsed.ext}"
