@@ -1,0 +1,42 @@
+{
+  "CustomSiteLogin": {
+    "name": "自定义网站自动登录",
+    "description": "CookieCloud 与手动 Cookie 登录管理，支持色花堂多账号签到、Chiphell 每日奖励、颠影签到及转盘补跑。",
+    "labels": "站点,签到,CookieCloud,多账号",
+    "version": "1.8.3",
+    "icon": "https://raw.githubusercontent.com/Sunytshine/MoviePilot-Plugins/main/plugins.v3/customsitelogin/icon.png",
+    "author": "Sunytshine",
+    "plugin_readme": "https://raw.githubusercontent.com/Sunytshine/MoviePilot-Plugins/main/plugins.v3/customsitelogin/README.md",
+    "level": 2,
+    "system_version": ">=3.2.6,<4",
+    "history": {
+      "v1.8.3": "Chiphell 将登录与当天奖励分开核对，支持积分表列顺序和时间精度变化；修复颠影远程 CookieCloud 模式，验证 Cookie 作用域并跳过重复失效凭据。",
+      "v1.8.2": "Chiphell 新增从个人主页读取 UID，支持使用已保存的 CookieCloud 或手动 Cookie，只读核验，不覆盖凭据或绑定。",
+      "v1.8.1": "Chiphell 默认读取 MP CookieCloud，使用站点返回的 UID 校验登录态，同账号的新 Cookie 验证成功后才替换旧凭据，执行记录显示失败原因。",
+      "v1.8.0": "修复 MoviePilot 自带 numpy 2.5.2 与插件精确版本要求冲突；查看数据窗口增加可复制的安装、升级和备份帮助，已有凭据由用户手动转移。",
+      "v1.7.9": "私密 Cookie/UID 配置使用 MoviePilot 插件专属数据目录；补充插件库安装、升级、备份与安全说明。"
+    }
+  },
+  "JavOrganizer": {
+    "name": "成人电影刮削整理",
+    "description": "qB 与 115 双入口整理、多源刮削与翻译、字幕同步、封面角标及 OneSTRM / Emby 联动。",
+    "labels": "整理,刮削,115",
+    "version": "1.0.9",
+    "icon": "mdi-movie-open-star",
+    "author": "Sunytshine",
+    "plugin_readme": "https://raw.githubusercontent.com/Sunytshine/MoviePilot-Plugins/main/plugins.v3/javorganizer/README.md",
+    "level": 1,
+    "history": {
+      "v1.0.9": "115 路径支持下拉和手填，目录在查看数据中按需读取，翻页复用缓存；冷却期间保留已保存或已读取的路径选项。",
+      "v1.0.8": "AI 按引擎保存设置，支持读取模型列表与手填；JavDB Cookie 移至刮削设置。115 遵守 MP 冷却、失败退避，支持只读检查目录和待核查任务，保留源文件与字幕状态。",
+      "v1.0.7": "qB 下载器可按 MP 配置多选，支持跨下载器查重和分配；补充识别仅处理监控目录内的本地视频，避免 WAV/DSD 误判。阻止根目录兜底和目标路径不符时的插件后处理，自动清理按下载器及哈希核验。",
+      "v1.0.6": "115 生活事件 Cookie 和默认上传目录移至基础设置；关闭转存监控或 qB 选本地时仍可通过 MoviePilot 已授权的 115 存储浏览目录。",
+      "v1.0.5": "新增目录、标题、视频和图片输出命名，支持分类与演员分层；加宽配置字段。同步 DMM 封面过滤、XCity 简介和演员匹配优化，新增可选 ThePornDB API Key 刮削源。",
+      "v1.0.4": "配置页改用响应式侧栏和分组卡片；移除插件扫码入口，保留手动 115 生活事件 Cookie、已有目录配对及 MP 原生存储。",
+      "v1.0.3": "新增 115 待整理目录到入库目录的配对；提供 MoviePilot 原生扫码授权入口，旧配置保持不变。",
+      "v1.0.2": "115 转存改为逐文件确认和持久化恢复；同名目标不覆盖、响应不明不自动重发，只关联匹配字幕。维护者为 Sunytshine。",
+      "v1.0.1": "qB 下载目录与入库目录使用 MoviePilot 原生目录选择器；支持本地或 115 入库，配置页面不再主动探测 115 预设目录。",
+      "v1.0.0": "加入 MoviePilot V3 插件市场。保留 qB / 115 整理与多源刮削；115 监控、镜像写入和 qB 删种清理默认关闭。"
+    }
+  }
+}
